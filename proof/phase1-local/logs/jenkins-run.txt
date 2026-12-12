@@ -1,0 +1,357 @@
+Started
+[Pipeline] Start of Pipeline
+[Pipeline] node
+Running on Jenkins in /var/jenkins_home/workspace/payments-ci
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] timeout
+Timeout set to expire in 30 min
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Build image)
+[Pipeline] sh
++ docker build -t payments:jenkins /repo
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  228.4kB
+Step 1/19 : FROM python:3.12.8-slim AS base
+ ---> 2199a62885a1
+Step 2/19 : ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/srv:/srv/functions PIP_NO_CACHE_DIR=1
+ ---> Running in 5e9791efef2e
+ ---> Removed intermediate container 5e9791efef2e
+ ---> 9350ea8ff875
+Step 3/19 : WORKDIR /srv
+ ---> Running in 190cdb17fcf0
+ ---> Removed intermediate container 190cdb17fcf0
+ ---> f285cbb9be3c
+Step 4/19 : COPY service/requirements.txt service/requirements.txt
+ ---> 3015b5e25c1f
+Step 5/19 : RUN pip install -r service/requirements.txt
+ ---> Running in 7ceb301391cc
+Collecting fastapi==0.115.6 (from -r service/requirements.txt (line 1))
+  Downloading fastapi-0.115.6-py3-none-any.whl.metadata (27 kB)
+Collecting uvicorn==0.34.0 (from -r service/requirements.txt (line 2))
+  Downloading uvicorn-0.34.0-py3-none-any.whl.metadata (6.5 kB)
+Collecting pydantic==2.10.4 (from -r service/requirements.txt (line 3))
+  Downloading pydantic-2.10.4-py3-none-any.whl.metadata (29 kB)
+Collecting psycopg==3.2.3 (from psycopg[binary,pool]==3.2.3->-r service/requirements.txt (line 4))
+  Downloading psycopg-3.2.3-py3-none-any.whl.metadata (4.3 kB)
+Collecting redis==5.2.1 (from -r service/requirements.txt (line 5))
+  Downloading redis-5.2.1-py3-none-any.whl.metadata (9.1 kB)
+Collecting pika==1.3.2 (from -r service/requirements.txt (line 6))
+  Downloading pika-1.3.2-py3-none-any.whl.metadata (13 kB)
+Collecting azure-servicebus==7.12.3 (from -r service/requirements.txt (line 7))
+  Downloading azure_servicebus-7.12.3-py3-none-any.whl.metadata (92 kB)
+Collecting pyyaml==6.0.2 (from -r service/requirements.txt (line 8))
+  Downloading PyYAML-6.0.2-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (2.1 kB)
+Collecting prometheus-client==0.21.1 (from -r service/requirements.txt (line 9))
+  Downloading prometheus_client-0.21.1-py3-none-any.whl.metadata (1.8 kB)
+Collecting opentelemetry-api==1.29.0 (from -r service/requirements.txt (line 10))
+  Downloading opentelemetry_api-1.29.0-py3-none-any.whl.metadata (1.4 kB)
+Collecting opentelemetry-sdk==1.29.0 (from -r service/requirements.txt (line 11))
+  Downloading opentelemetry_sdk-1.29.0-py3-none-any.whl.metadata (1.5 kB)
+Collecting opentelemetry-exporter-otlp-proto-http==1.29.0 (from -r service/requirements.txt (line 12))
+  Downloading opentelemetry_exporter_otlp_proto_http-1.29.0-py3-none-any.whl.metadata (2.2 kB)
+Collecting opentelemetry-exporter-prometheus==0.50b0 (from -r service/requirements.txt (line 13))
+  Downloading opentelemetry_exporter_prometheus-0.50b0-py3-none-any.whl.metadata (1.8 kB)
+Collecting starlette<0.42.0,>=0.40.0 (from fastapi==0.115.6->-r service/requirements.txt (line 1))
+  Downloading starlette-0.41.3-py3-none-any.whl.metadata (6.0 kB)
+Collecting typing-extensions>=4.8.0 (from fastapi==0.115.6->-r service/requirements.txt (line 1))
+  Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+Collecting click>=7.0 (from uvicorn==0.34.0->-r service/requirements.txt (line 2))
+  Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+Collecting h11>=0.8 (from uvicorn==0.34.0->-r service/requirements.txt (line 2))
+  Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+Collecting annotated-types>=0.6.0 (from pydantic==2.10.4->-r service/requirements.txt (line 3))
+  Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+Collecting pydantic-core==2.27.2 (from pydantic==2.10.4->-r service/requirements.txt (line 3))
+  Downloading pydantic_core-2.27.2-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (6.6 kB)
+Collecting azure-core>=1.28.0 (from azure-servicebus==7.12.3->-r service/requirements.txt (line 7))
+  Downloading azure_core-1.41.0-py3-none-any.whl.metadata (49 kB)
+Collecting isodate>=0.6.0 (from azure-servicebus==7.12.3->-r service/requirements.txt (line 7))
+  Downloading isodate-0.7.2-py3-none-any.whl.metadata (11 kB)
+Collecting deprecated>=1.2.6 (from opentelemetry-api==1.29.0->-r service/requirements.txt (line 10))
+  Downloading deprecated-3.0.1-py3-none-any.whl.metadata (6.5 kB)
+Collecting importlib-metadata<=8.5.0,>=6.0 (from opentelemetry-api==1.29.0->-r service/requirements.txt (line 10))
+  Downloading importlib_metadata-8.5.0-py3-none-any.whl.metadata (4.8 kB)
+Collecting opentelemetry-semantic-conventions==0.50b0 (from opentelemetry-sdk==1.29.0->-r service/requirements.txt (line 11))
+  Downloading opentelemetry_semantic_conventions-0.50b0-py3-none-any.whl.metadata (2.3 kB)
+Collecting googleapis-common-protos~=1.52 (from opentelemetry-exporter-otlp-proto-http==1.29.0->-r service/requirements.txt (line 12))
+  Downloading googleapis_common_protos-1.76.0-py3-none-any.whl.metadata (8.5 kB)
+Collecting opentelemetry-exporter-otlp-proto-common==1.29.0 (from opentelemetry-exporter-otlp-proto-http==1.29.0->-r service/requirements.txt (line 12))
+  Downloading opentelemetry_exporter_otlp_proto_common-1.29.0-py3-none-any.whl.metadata (1.8 kB)
+Collecting opentelemetry-proto==1.29.0 (from opentelemetry-exporter-otlp-proto-http==1.29.0->-r service/requirements.txt (line 12))
+  Downloading opentelemetry_proto-1.29.0-py3-none-any.whl.metadata (2.3 kB)
+Collecting requests~=2.7 (from opentelemetry-exporter-otlp-proto-http==1.29.0->-r service/requirements.txt (line 12))
+  Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+Collecting psycopg-binary==3.2.3 (from psycopg[binary,pool]==3.2.3->-r service/requirements.txt (line 4))
+  Downloading psycopg_binary-3.2.3-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (2.8 kB)
+Collecting psycopg-pool (from psycopg[binary,pool]==3.2.3->-r service/requirements.txt (line 4))
+  Downloading psycopg_pool-3.3.4-py3-none-any.whl.metadata (2.8 kB)
+Collecting protobuf<6.0,>=5.0 (from opentelemetry-proto==1.29.0->opentelemetry-exporter-otlp-proto-http==1.29.0->-r service/requirements.txt (line 12))
+  Downloading protobuf-5.29.6-cp38-abi3-manylinux2014_x86_64.whl.metadata (592 bytes)
+Collecting wrapt<3,>=1.16 (from deprecated>=1.2.6->opentelemetry-api==1.29.0->-r service/requirements.txt (line 10))
+  Downloading wrapt-2.5.2-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (7.6 kB)
+INFO: pip is looking at multiple versions of googleapis-common-protos to determine which version is compatible with other requirements. This could take a while.
+Collecting googleapis-common-protos~=1.52 (from opentelemetry-exporter-otlp-proto-http==1.29.0->-r service/requirements.txt (line 12))
+  Downloading googleapis_common_protos-1.75.5-py3-none-any.whl.metadata (8.5 kB)
+  Downloading googleapis_common_protos-1.75.4-py3-none-any.whl.metadata (8.5 kB)
+  Downloading googleapis_common_protos-1.75.3-py3-none-any.whl.metadata (8.5 kB)
+  Downloading googleapis_common_protos-1.75.2-py3-none-any.whl.metadata (8.5 kB)
+  Downloading googleapis_common_protos-1.75.1-py3-none-any.whl.metadata (8.5 kB)
+  Downloading googleapis_common_protos-1.75.0-py3-none-any.whl.metadata (8.6 kB)
+Collecting zipp>=3.20 (from importlib-metadata<=8.5.0,>=6.0->opentelemetry-api==1.29.0->-r service/requirements.txt (line 10))
+  Downloading zipp-4.1.2-py3-none-any.whl.metadata (3.6 kB)
+Collecting charset_normalizer<4,>=2 (from requests~=2.7->opentelemetry-exporter-otlp-proto-http==1.29.0->-r service/requirements.txt (line 12))
+  Downloading charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+Collecting idna<4,>=2.5 (from requests~=2.7->opentelemetry-exporter-otlp-proto-http==1.29.0->-r service/requirements.txt (line 12))
+  Downloading idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+Collecting urllib3<3,>=1.26 (from requests~=2.7->opentelemetry-exporter-otlp-proto-http==1.29.0->-r service/requirements.txt (line 12))
+  Downloading urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+Collecting certifi>=2023.5.7 (from requests~=2.7->opentelemetry-exporter-otlp-proto-http==1.29.0->-r service/requirements.txt (line 12))
+  Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+Collecting anyio<5,>=3.4.0 (from starlette<0.42.0,>=0.40.0->fastapi==0.115.6->-r service/requirements.txt (line 1))
+  Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+Downloading fastapi-0.115.6-py3-none-any.whl (94 kB)
+Downloading uvicorn-0.34.0-py3-none-any.whl (62 kB)
+Downloading pydantic-2.10.4-py3-none-any.whl (431 kB)
+Downloading psycopg-3.2.3-py3-none-any.whl (197 kB)
+Downloading redis-5.2.1-py3-none-any.whl (261 kB)
+Downloading pika-1.3.2-py3-none-any.whl (155 kB)
+Downloading azure_servicebus-7.12.3-py3-none-any.whl (410 kB)
+Downloading PyYAML-6.0.2-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (767 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 767.5/767.5 kB 3.7 MB/s eta 0:00:00
+Downloading prometheus_client-0.21.1-py3-none-any.whl (54 kB)
+Downloading opentelemetry_api-1.29.0-py3-none-any.whl (64 kB)
+Downloading opentelemetry_sdk-1.29.0-py3-none-any.whl (118 kB)
+Downloading opentelemetry_exporter_otlp_proto_http-1.29.0-py3-none-any.whl (17 kB)
+Downloading opentelemetry_exporter_prometheus-0.50b0-py3-none-any.whl (12 kB)
+Downloading opentelemetry_exporter_otlp_proto_common-1.29.0-py3-none-any.whl (18 kB)
+Downloading opentelemetry_proto-1.29.0-py3-none-any.whl (55 kB)
+Downloading opentelemetry_semantic_conventions-0.50b0-py3-none-any.whl (166 kB)
+Downloading psycopg_binary-3.2.3-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (4.2 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.2/4.2 MB 6.1 MB/s eta 0:00:00
+Downloading pydantic_core-2.27.2-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (2.0 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 9.0 MB/s eta 0:00:00
+Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+Downloading azure_core-1.41.0-py3-none-any.whl (220 kB)
+Downloading click-8.5.1-py3-none-any.whl (126 kB)
+Downloading deprecated-3.0.1-py3-none-any.whl (22 kB)
+Downloading googleapis_common_protos-1.75.0-py3-none-any.whl (300 kB)
+Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+Downloading importlib_metadata-8.5.0-py3-none-any.whl (26 kB)
+Downloading isodate-0.7.2-py3-none-any.whl (22 kB)
+Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+Downloading starlette-0.41.3-py3-none-any.whl (73 kB)
+Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Downloading psycopg_pool-3.3.4-py3-none-any.whl (42 kB)
+Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+Downloading charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (257 kB)
+Downloading idna-3.22-py3-none-any.whl (70 kB)
+Downloading protobuf-5.29.6-cp38-abi3-manylinux2014_x86_64.whl (320 kB)
+Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+Downloading wrapt-2.5.2-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (250 kB)
+Downloading zipp-4.1.2-py3-none-any.whl (10 kB)
+Installing collected packages: zipp, wrapt, urllib3, typing-extensions, redis, pyyaml, psycopg-binary, protobuf, prometheus-client, pika, isodate, idna, h11, click, charset_normalizer, certifi, annotated-types, uvicorn, requests, pydantic-core, psycopg-pool, psycopg, opentelemetry-proto, importlib-metadata, googleapis-common-protos, deprecated, anyio, starlette, pydantic, opentelemetry-exporter-otlp-proto-common, opentelemetry-api, azure-core, opentelemetry-semantic-conventions, fastapi, azure-servicebus, opentelemetry-sdk, opentelemetry-exporter-prometheus, opentelemetry-exporter-otlp-proto-http
+Successfully installed annotated-types-0.8.0 anyio-4.16.0 azure-core-1.41.0 azure-servicebus-7.12.3 certifi-2026.11.20 charset_normalizer-3.5.3 click-8.5.1 deprecated-3.0.1 fastapi-0.115.6 googleapis-common-protos-1.75.0 h11-0.16.0 idna-3.22 importlib-metadata-8.5.0 isodate-0.7.2 opentelemetry-api-1.29.0 opentelemetry-exporter-otlp-proto-common-1.29.0 opentelemetry-exporter-otlp-proto-http-1.29.0 opentelemetry-exporter-prometheus-0.50b0 opentelemetry-proto-1.29.0 opentelemetry-sdk-1.29.0 opentelemetry-semantic-conventions-0.50b0 pika-1.3.2 prometheus-client-0.21.1 protobuf-5.29.6 psycopg-3.2.3 psycopg-binary-3.2.3 psycopg-pool-3.3.4 pydantic-2.10.4 pydantic-core-2.27.2 pyyaml-6.0.2 redis-5.2.1 requests-2.34.2 starlette-0.41.3 typing-extensions-4.16.0 urllib3-2.8.0 uvicorn-0.34.0 wrapt-2.5.2 zipp-4.1.2
+[91mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable.It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+[0m[91m
+[notice] A new release of pip is available: 24.3.1 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
+[0m ---> Removed intermediate container 7ceb301391cc
+ ---> 6806c89eb7c4
+Step 6/19 : COPY service/app app
+ ---> 651006949606
+Step 7/19 : COPY tools tools
+ ---> 93c2111347a8
+Step 8/19 : COPY slo slo
+ ---> 11bfc03d21d6
+Step 9/19 : COPY functions/checks.py functions/local_runner.py functions/
+ ---> a20a1feb737a
+Step 10/19 : COPY runbooks runbooks
+ ---> a0e2a6d57452
+Step 11/19 : FROM base AS test
+ ---> a0e2a6d57452
+Step 12/19 : COPY service/requirements-dev.txt service/requirements-dev.txt
+ ---> b96a756f7d44
+Step 13/19 : RUN pip install -r service/requirements-dev.txt
+ ---> Running in d5a596016fca
+Collecting pytest==8.3.4 (from -r service/requirements-dev.txt (line 1))
+  Downloading pytest-8.3.4-py3-none-any.whl.metadata (7.5 kB)
+Collecting httpx==0.28.1 (from -r service/requirements-dev.txt (line 2))
+  Downloading httpx-0.28.1-py3-none-any.whl.metadata (7.1 kB)
+Collecting testcontainers==4.9.0 (from testcontainers[postgres,rabbitmq,redis]==4.9.0->-r service/requirements-dev.txt (line 3))
+  Downloading testcontainers-4.9.0-py3-none-any.whl.metadata (7.7 kB)
+Collecting iniconfig (from pytest==8.3.4->-r service/requirements-dev.txt (line 1))
+  Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+Collecting packaging (from pytest==8.3.4->-r service/requirements-dev.txt (line 1))
+  Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Collecting pluggy<2,>=1.5 (from pytest==8.3.4->-r service/requirements-dev.txt (line 1))
+  Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+Requirement already satisfied: anyio in /usr/local/lib/python3.12/site-packages (from httpx==0.28.1->-r service/requirements-dev.txt (line 2)) (4.16.0)
+Requirement already satisfied: certifi in /usr/local/lib/python3.12/site-packages (from httpx==0.28.1->-r service/requirements-dev.txt (line 2)) (2026.11.20)
+Collecting httpcore==1.* (from httpx==0.28.1->-r service/requirements-dev.txt (line 2))
+  Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+Requirement already satisfied: idna in /usr/local/lib/python3.12/site-packages (from httpx==0.28.1->-r service/requirements-dev.txt (line 2)) (3.22)
+Collecting docker (from testcontainers==4.9.0->testcontainers[postgres,rabbitmq,redis]==4.9.0->-r service/requirements-dev.txt (line 3))
+  Downloading docker-7.2.0-py3-none-any.whl.metadata (3.8 kB)
+Collecting python-dotenv (from testcontainers==4.9.0->testcontainers[postgres,rabbitmq,redis]==4.9.0->-r service/requirements-dev.txt (line 3))
+  Downloading python_dotenv-1.2.4-py3-none-any.whl.metadata (29 kB)
+Requirement already satisfied: typing-extensions in /usr/local/lib/python3.12/site-packages (from testcontainers==4.9.0->testcontainers[postgres,rabbitmq,redis]==4.9.0->-r service/requirements-dev.txt (line 3)) (4.16.0)
+Requirement already satisfied: urllib3 in /usr/local/lib/python3.12/site-packages (from testcontainers==4.9.0->testcontainers[postgres,rabbitmq,redis]==4.9.0->-r service/requirements-dev.txt (line 3)) (2.8.0)
+Requirement already satisfied: wrapt in /usr/local/lib/python3.12/site-packages (from testcontainers==4.9.0->testcontainers[postgres,rabbitmq,redis]==4.9.0->-r service/requirements-dev.txt (line 3)) (2.5.2)
+Requirement already satisfied: pika in /usr/local/lib/python3.12/site-packages (from testcontainers[postgres,rabbitmq,redis]==4.9.0->-r service/requirements-dev.txt (line 3)) (1.3.2)
+Requirement already satisfied: redis in /usr/local/lib/python3.12/site-packages (from testcontainers[postgres,rabbitmq,redis]==4.9.0->-r service/requirements-dev.txt (line 3)) (5.2.1)
+Requirement already satisfied: h11>=0.16 in /usr/local/lib/python3.12/site-packages (from httpcore==1.*->httpx==0.28.1->-r service/requirements-dev.txt (line 2)) (0.16.0)
+Requirement already satisfied: requests>=2.26.0 in /usr/local/lib/python3.12/site-packages (from docker->testcontainers==4.9.0->testcontainers[postgres,rabbitmq,redis]==4.9.0->-r service/requirements-dev.txt (line 3)) (2.34.2)
+Requirement already satisfied: charset_normalizer<4,>=2 in /usr/local/lib/python3.12/site-packages (from requests>=2.26.0->docker->testcontainers==4.9.0->testcontainers[postgres,rabbitmq,redis]==4.9.0->-r service/requirements-dev.txt (line 3)) (3.5.3)
+Downloading pytest-8.3.4-py3-none-any.whl (343 kB)
+Downloading httpx-0.28.1-py3-none-any.whl (73 kB)
+Downloading testcontainers-4.9.0-py3-none-any.whl (105 kB)
+Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+Downloading docker-7.2.0-py3-none-any.whl (148 kB)
+Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+Downloading packaging-26.4-py3-none-any.whl (140 kB)
+Downloading python_dotenv-1.2.4-py3-none-any.whl (23 kB)
+Installing collected packages: python-dotenv, pluggy, packaging, iniconfig, httpcore, pytest, httpx, docker, testcontainers
+Successfully installed docker-7.2.0 httpcore-1.0.9 httpx-0.28.1 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pytest-8.3.4 python-dotenv-1.2.4 testcontainers-4.9.0
+[91mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable.It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+[0m[91m
+[notice] A new release of pip is available: 24.3.1 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
+[0m ---> Removed intermediate container d5a596016fca
+ ---> 0769926d2a69
+Step 14/19 : COPY tests tests
+ ---> 357959fb3fb5
+Step 15/19 : COPY pytest.ini .
+ ---> 57369f3d05fa
+Step 16/19 : CMD ["pytest", "-m", "not integration"]
+ ---> Running in a192316f93ef
+ ---> Removed intermediate container a192316f93ef
+ ---> 6b45faa595b5
+Step 17/19 : FROM base AS runtime
+ ---> a0e2a6d57452
+Step 18/19 : EXPOSE 8000
+ ---> Running in 9fcd58d3a671
+ ---> Removed intermediate container 9fcd58d3a671
+ ---> 3d179305fd38
+Step 19/19 : CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+ ---> Running in 7c98f83174d9
+ ---> Removed intermediate container 7c98f83174d9
+ ---> 24198a65e7a8
+Successfully built 24198a65e7a8
+Successfully tagged payments:jenkins
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Unit tests)
+[Pipeline] sh
++ docker build --target test -t payments-test:jenkins /repo
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  228.4kB
+Step 1/16 : FROM python:3.12.8-slim AS base
+ ---> 2199a62885a1
+Step 2/16 : ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/srv:/srv/functions PIP_NO_CACHE_DIR=1
+ ---> Using cache
+ ---> 9350ea8ff875
+Step 3/16 : WORKDIR /srv
+ ---> Using cache
+ ---> f285cbb9be3c
+Step 4/16 : COPY service/requirements.txt service/requirements.txt
+ ---> Using cache
+ ---> 3015b5e25c1f
+Step 5/16 : RUN pip install -r service/requirements.txt
+ ---> Using cache
+ ---> 6806c89eb7c4
+Step 6/16 : COPY service/app app
+ ---> Using cache
+ ---> 651006949606
+Step 7/16 : COPY tools tools
+ ---> Using cache
+ ---> 93c2111347a8
+Step 8/16 : COPY slo slo
+ ---> Using cache
+ ---> 11bfc03d21d6
+Step 9/16 : COPY functions/checks.py functions/local_runner.py functions/
+ ---> Using cache
+ ---> a20a1feb737a
+Step 10/16 : COPY runbooks runbooks
+ ---> Using cache
+ ---> a0e2a6d57452
+Step 11/16 : FROM base AS test
+ ---> a0e2a6d57452
+Step 12/16 : COPY service/requirements-dev.txt service/requirements-dev.txt
+ ---> Using cache
+ ---> b96a756f7d44
+Step 13/16 : RUN pip install -r service/requirements-dev.txt
+ ---> Using cache
+ ---> 0769926d2a69
+Step 14/16 : COPY tests tests
+ ---> Using cache
+ ---> 357959fb3fb5
+Step 15/16 : COPY pytest.ini .
+ ---> Using cache
+ ---> 57369f3d05fa
+Step 16/16 : CMD ["pytest", "-m", "not integration"]
+ ---> Using cache
+ ---> 6b45faa595b5
+Successfully built 6b45faa595b5
+Successfully tagged payments-test:jenkins
++ docker run --rm payments-test:jenkins pytest -m not integration -q
+......                                                                   [100%]
+=============================== warnings summary ===============================
+../usr/local/lib/python3.12/site-packages/starlette/testclient.py:40
+  /usr/local/lib/python3.12/site-packages/starlette/testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+6 passed, 1 deselected, 1 warning in 1.28s
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Rule tests)
+[Pipeline] sh
++ docker build -f /repo/ci/promtool.Dockerfile -t payments-rules:jenkins /repo
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  228.4kB
+Step 1/4 : FROM prom/prometheus:v3.1.0
+ ---> 6559acbd5d77
+Step 2/4 : WORKDIR /w
+ ---> Running in 05adda4d4c9b
+ ---> Removed intermediate container 05adda4d4c9b
+ ---> 02f822aaa90d
+Step 3/4 : COPY observability observability
+ ---> a11d90175bc5
+Step 4/4 : ENTRYPOINT ["sh", "-c", "promtool check rules observability/rules/slo-rules.yml && promtool test rules observability/rules/tests/slo-rules.test.yml"]
+ ---> Running in e28f1d7282d7
+ ---> Removed intermediate container e28f1d7282d7
+ ---> f2e1f9620e6c
+Successfully built f2e1f9620e6c
+Successfully tagged payments-rules:jenkins
++ docker run --rm payments-rules:jenkins
+Checking observability/rules/slo-rules.yml
+  SUCCESS: 16 rules found
+
+  SUCCESS
+
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // timeout
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] End of Pipeline
+Finished: SUCCESS

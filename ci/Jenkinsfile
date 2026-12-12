@@ -1,0 +1,18 @@
+// Same steps as .github/workflows/ci.yml: build the image, run the unit tests and the rule tests.
+// In the lab Jenkins runs in a container with the repo mounted at /repo and the host Docker socket.
+pipeline {
+  agent any
+  options { timeout(time: 30, unit: 'MINUTES') }
+  environment { REPO = '/repo' }
+  stages {
+    stage('Build image') {
+      steps { sh 'docker build -t payments:jenkins "$REPO"' }
+    }
+    stage('Unit tests') {
+      steps { sh 'docker build --target test -t payments-test:jenkins "$REPO" && docker run --rm payments-test:jenkins pytest -m "not integration" -q' }
+    }
+    stage('Rule tests') {
+      steps { sh 'docker build -f "$REPO/ci/promtool.Dockerfile" -t payments-rules:jenkins "$REPO" && docker run --rm payments-rules:jenkins' }
+    }
+  }
+}

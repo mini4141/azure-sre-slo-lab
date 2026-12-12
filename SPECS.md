@@ -1,8 +1,8 @@
-# SPECS.md: AWS SRE SLO Lab
+# SPECS.md: SRE SLO Lab on Azure
 
 ## 1. Summary
 
-A payments-style API with one endpoint set, run like a production service. The team defines SLOs, measures them with OpenTelemetry metrics in Prometheus, alerts on burn rate, rehearses an incident and writes a postmortem. Infrastructure is code on AWS and delivery runs through GitHub Actions and Jenkins.
+A payments-style API with one endpoint set, run like a production service. The team defines SLOs, measures them with OpenTelemetry metrics in Prometheus, alerts on burn rate, rehearses an incident and writes a postmortem. Infrastructure is code on Azure and delivery runs through GitHub Actions and Jenkins.
 
 **Demo story:**
 1. Deploy the service and open the Grafana SLO dashboard.
@@ -10,7 +10,7 @@ A payments-style API with one endpoint set, run like a production service. The t
 3. Run the chaos script; the burn-rate alert fires to a webhook.
 4. Open the runbook, revert the fault and watch recovery.
 5. Generate the postmortem and the error budget report.
-6. Show Terraform and CloudFormation outputs and both CI runs.
+6. Show Terraform and Bicep outputs and both CI runs.
 
 ## 2. Requirement coverage matrix
 
@@ -18,20 +18,20 @@ Each row is a requirement found in the mapped jobs, in generic words (no company
 
 | Requirement | Covered by | Proof |
 |---|---|---|
-| Terraform for AWS infrastructure | `infra/` | `phase2-cloud/resources.txt` |
-| CloudFormation | `infra/cfn/async.yaml` | `logs/cfn-deploy.txt` |
-| EKS and Kubernetes, Helm | `charts/` | `logs/helm-lint.txt` |
+| Terraform for Azure infrastructure | `infra/` | `phase2-cloud/resources.txt` |
+| Infrastructure templates (Bicep, the Azure counterpart of CloudFormation) | `infra/bicep/async.bicep` | `logs/bicep-deploy.txt` |
+| AKS and Kubernetes, Helm | `charts/` | `logs/helm-lint.txt` |
 | SLOs and error budgets | `slo/` | `screenshots/01-slo.png` |
 | Burn-rate alerting | `observability/rules` | `logs/promtool-test.txt` |
 | Prometheus, Grafana, OpenTelemetry | `observability/` | `screenshots/02-grafana.png` |
 | Incident response drill, runbooks, postmortem | `runbooks/`, `scripts/chaos.sh` | `logs/postmortem.md` |
 | CI/CD with GitHub Actions and Jenkins | `.github/workflows`, `ci/Jenkinsfile` | `screenshots/03-ci.png` |
-| Lambda and serverless pieces | `lambda/` | `logs/lambda-invoke.txt` |
+| Serverless pieces (Azure Functions, the counterpart of Lambda) | `functions/` | `logs/function-invoke.txt` |
 | PostgreSQL, Redis, RabbitMQ operations | `service/`, `charts/` | `logs/tests-python.txt` |
 | Python automation | `tools/` | `logs/budget-report.txt` |
-| IAM and tagging basics | `infra/iam.tf` | `phase2-cloud/resources.txt` |
+| Identity, RBAC and tagging basics | `infra/identity.tf` | `phase2-cloud/resources.txt` |
 
-Mapped jobs (internal, kept out of the repo): 53, 54, 60. Headline items: Terraform + AWS (EKS), SLOs and alerting, Prometheus/Grafana/OpenTelemetry, CI/CD, incident response.
+Mapped jobs (internal, kept out of the repo): 53, 54, 60. Headline items: Terraform + Azure (AKS), SLOs and alerting, Prometheus/Grafana/OpenTelemetry, CI/CD, incident response.
 
 ## 3. Architecture
 
@@ -46,20 +46,20 @@ flowchart LR
   PR --> AM[Alertmanager]
   AM --> WH[Webhook]
   PR --> G[Grafana]
-  S --> SQ[SQS] --> LA[Lambda]
+  S --> SB[Service Bus] --> FN[Azure Function]
 ```
 
 ## 4. Repository layout
 
 ```
 service/        FastAPI payments service
-lambda/         async check function
+functions/      async check function (Azure Functions)
 slo/            SLO definitions and generator
 observability/  collector, Prometheus rules, Grafana dashboards
 runbooks/       incident runbooks, postmortem template
 ci/             Jenkinsfile
 charts/         Helm
-infra/          Terraform and cfn/
+infra/          Terraform and bicep/
 scripts/  docs/  tests/  proof/
 ```
 
@@ -84,9 +84,9 @@ scripts/  docs/  tests/  proof/
 - GitHub Actions builds, tests and pushes; a Jenkins pipeline runs the same steps.
 - **Accept:** both runs are green and are shown in screenshots.
 
-### F5: Async Lambda
-- A CloudFormation stack creates SQS and a Lambda; the service sends a message and the Lambda logs it. Locally the same handler runs in a container.
-- **Accept:** a message produces a Lambda log line.
+### F5: Async Function
+- A Bicep deployment creates a Service Bus queue and a Function App; the service sends a message and the function logs it. Locally the same handler runs in a container.
+- **Accept:** a message produces a function log line.
 
 ## 6. Data model
 
@@ -98,7 +98,7 @@ scripts/  docs/  tests/  proof/
 
 - **REST:** `POST /payments`, `GET /payments/{id}`, `/healthz`, `/metrics`
 - **Alert webhook:** `POST /hook`
-- **Messages:** RabbitMQ queue `checks`, SQS queue `checks`
+- **Messages:** RabbitMQ queue `checks`, Service Bus queue `checks`
 
 ## 8. Test plan
 
@@ -118,19 +118,19 @@ Docker Compose runs the service, PostgreSQL, Redis, RabbitMQ, the OTel collector
 - [ ] `logs/`: webhook alert, budget report, postmortem, Jenkins run
 - [ ] `screenshots/01-slo.png`, `02-grafana.png`, `03-ci.png`
 
-## 10. Phase 2: Cloud (AWS)
+## 10. Phase 2: Cloud (Azure, southeastasia)
 
-| Local | AWS |
+| Local | Azure |
 |---|---|
-| PostgreSQL container | RDS PostgreSQL db.t4g.micro |
-| Redis container | ElastiCache cache.t4g.micro |
-| kind | EKS |
-| Lambda container | AWS Lambda plus SQS |
-| local registry | ECR |
-| Loki | Loki stays in cluster; node logs go to CloudWatch Logs |
+| PostgreSQL container | Azure Database for PostgreSQL Flexible Server `GP_Standard_D2ds_v4` |
+| Redis container | Azure Cache for Redis Basic C0 |
+| kind | AKS |
+| Lambda container | Azure Functions plus Service Bus |
+| local registry | ACR |
+| Loki | Loki stays in cluster; cluster logs also go to Log Analytics |
 
 `scripts/deploy.sh`:
-1. `terraform apply` creates VPC, EKS, RDS, ElastiCache and ECR; the CloudFormation stack creates SQS and Lambda.
+1. `terraform apply` creates the resource group, VNet, AKS, PostgreSQL, Redis and ACR; the Bicep deployment creates Service Bus and the Function App.
 2. Push images and `helm upgrade --install` (service, RabbitMQ, observability).
 3. Run migrations and seed.
 4. Run the load script and the chaos drill against the cloud service; capture the alert and the dashboard.
@@ -140,7 +140,7 @@ Docker Compose runs the service, PostgreSQL, Redis, RabbitMQ, the OTel collector
 
 ## 11. Phase 3: Destroy
 
-`destroy.sh` deletes Helm releases and LoadBalancers, empties ECR and S3, deletes the CloudFormation stack, then runs `terraform destroy`. `verify-destroyed.sh` checks for no EKS, RDS, ElastiCache, Lambda, SQS, load balancers or volumes.
+`destroy.sh` deletes Helm releases and LoadBalancers, runs `terraform destroy` (or deletes the resource group `rg-azure-sre-slo-lab`, which also removes the Bicep resources) and waits. `verify-destroyed.sh` checks `az group exists` is false and `az resource list` is empty for AKS, PostgreSQL, Redis, Functions, Service Bus, load balancers and disks.
 
 ## 12. Out of scope
 

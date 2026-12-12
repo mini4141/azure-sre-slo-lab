@@ -1,0 +1,30 @@
+image:
+  repository: azure-sre-slo-lab
+  tag: dev
+  pullPolicy: IfNotPresent
+
+# Connection settings for the service and the worker.
+secrets:
+  create: true          # false on AKS: scripts/deploy.sh creates the secret from the Terraform outputs
+  name: payments-env
+  postgresPassword: payments   # local kind only
+
+# true on kind: PostgreSQL and Redis run as pods. On AKS they are the managed services.
+datastores:
+  enabled: true
+
+faultErrorRate: "0"
+
+images:
+  rabbitmq: rabbitmq:3.13.7-management-alpine
+  postgres: postgres:16.6-alpine
+  redis: redis:7.4.1-alpine
+  otelCollector: otel/opentelemetry-collector-contrib:0.116.1
+  prometheus: prom/prometheus:v3.1.0
+  alertmanager: prom/alertmanager:v0.28.0
+  grafana: grafana/grafana:11.4.0
+  loki: grafana/loki:3.3.2
+
+resources:
+  small: {requests: {cpu: 20m, memory: 64Mi}}
+  medium: {requests: {cpu: 50m, memory: 128Mi}}

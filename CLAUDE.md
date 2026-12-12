@@ -1,4 +1,4 @@
-# CLAUDE.md — aws-sre-slo-lab
+# CLAUDE.md — azure-sre-slo-lab
 
 These are the engineering rules for Claude Code on this repository. You work **fully autonomously**. Don't stop to ask the user questions. When something is ambiguous, pick the simplest option that keeps every stack item in §2 covered. Record it in `docs/DECISIONS.md` (one line: date, decision, reason) and keep going. Read `SPECS.md` end to end before writing any code. It is the source of truth for features, architecture and proof.
 
@@ -6,23 +6,23 @@ These are the engineering rules for Claude Code on this repository. You work **f
 
 | | |
 |---|---|
-| Project | AWS SRE SLO Lab: an SRE reference setup on AWS: SLOs, burn-rate alerts, an incident drill, infrastructure as code and CI/CD for a small payments service |
-| Repo | public GitHub repo `aws-sre-slo-lab`. `origin` is already configured and the default branch is `main` |
-| Target role | Site reliability and cloud platform engineer on AWS (Terraform, CloudFormation, EKS, Lambda, GitHub Actions, Jenkins, Prometheus, Grafana, OpenTelemetry, PostgreSQL, SLOs and incident response) |
-| Pitch | Reliability work needs measurable targets and a rehearsed response. A small Python payments service runs on EKS with PostgreSQL, Redis and RabbitMQ; OpenTelemetry feeds Prometheus and Grafana, SLO burn-rate alerts page a webhook, and Terraform plus CloudFormation build the cloud side. The one provable behaviour is a fault injection that burns the error budget, fires the alert and is closed with a written postmortem. |
-| Cloud | AWS |
+| Project | SRE SLO Lab on Azure: an SRE reference setup on Azure: SLOs, burn-rate alerts, an incident drill, infrastructure as code and CI/CD for a small payments service |
+| Repo | public GitHub repo `azure-sre-slo-lab`. `origin` is already configured and the default branch is `main` |
+| Target role | Site reliability and cloud platform engineer on Azure (Terraform, Bicep, AKS, Azure Functions, GitHub Actions, Jenkins, Prometheus, Grafana, OpenTelemetry, PostgreSQL, SLOs and incident response) |
+| Pitch | Reliability work needs measurable targets and a rehearsed response. A small Python payments service runs on AKS with PostgreSQL, Redis and RabbitMQ; OpenTelemetry feeds Prometheus and Grafana, SLO burn-rate alerts page a webhook, and Terraform plus Bicep build the cloud side. The one provable behaviour is a fault injection that burns the error budget, fires the alert and is closed with a written postmortem. |
+| Cloud | Azure |
 | Priority | **Breadth of the tech stack beats depth of business logic.** Every technology in §2 must appear in running code and be visible in the proof. Full validation, edge cases and complete domain rules are out of scope. |
 
 ## 2. Mandatory tech stack
 
 | Area | Technology |
 | Languages | Python 3.12 (service and SLO tooling), Bash |
-| Service | FastAPI payments service, PostgreSQL, Redis, RabbitMQ, an AWS Lambda for async checks |
+| Service | FastAPI payments service, PostgreSQL, Redis, RabbitMQ, an Azure Function for async checks |
 | Observability | OpenTelemetry, Prometheus, Grafana, Alertmanager with SLO burn-rate rules, Loki |
 | Delivery | GitHub Actions (build, test, deploy), Jenkins (one pipeline in a container) |
-| IaC | Terraform (VPC, EKS, RDS, ECR), CloudFormation (one stack for Lambda and SQS), Helm |
-| Platform | Docker, Kubernetes (kind locally, EKS in the cloud) |
-| Cloud services | EKS, ECR, RDS PostgreSQL, ElastiCache Redis, Lambda, SQS, CloudWatch Logs, S3 |
+| IaC | Terraform azurerm (VNet, AKS, PostgreSQL Flexible Server, Redis, ACR), Bicep (one template for Functions and Service Bus), Helm |
+| Platform | Docker, Kubernetes (kind locally, AKS in the cloud) |
+| Cloud services | AKS, ACR, Azure Database for PostgreSQL Flexible Server, Azure Cache for Redis, Azure Functions, Service Bus, Log Analytics, Blob Storage |
 | Reliability practice | SLO definitions in YAML, error budget report, chaos script, incident runbooks and a postmortem template |
 | Docs | Markdown, Mermaid |
 
@@ -31,18 +31,18 @@ Don't swap an item for an alternative. If a library is unavailable or broken, us
 ## 3. Environment
 
 - The host is a **Windows 11 PC**. Claude Code's shell is Git Bash, and the container runtime is Docker Desktop (WSL2 backend). Write automation as POSIX `bash` scripts under `scripts/` and use forward-slash paths. Add a `.gitattributes` with `* text=auto eol=lf` so scripts keep LF line endings.
-- Prerequisites: Python 3.12, Docker Desktop, kind, kubectl, Helm, Terraform, AWS CLI v2. If one is missing, install it with `winget` or the official installer and record the version in `docs/DECISIONS.md`.
-- The `gh` CLI is logged in to the owner's GitHub account. The AWS CLI v2 and Azure CLI are installed.
+- Prerequisites: Python 3.12, Docker Desktop, kind, kubectl, Helm, Terraform, Azure CLI. If one is missing, install it with `winget` or the official installer and record the version in `docs/DECISIONS.md`.
+- The `gh` CLI is logged in to the owner's GitHub account. The Azure CLI is installed and logged in (checked 2026-12-08).
 - Don't use Bitnami charts or images (their free catalogue has been retired). Use official upstream images and charts.
 
 ## 4. Cloud account rules
 
-- Profile: **`aws-sre-slo-lab-deployer`**. Always pass it explicitly, either as `--profile aws-sre-slo-lab-deployer` or by exporting `AWS_PROFILE=aws-sre-slo-lab-deployer` inside the scripts. Never use the default profile or any other profile.
-- Region: **`ap-southeast-2`** for everything except global services such as CloudFront and IAM.
-- The profile has `PowerUserAccess` + `IAMFullAccess`. Start Phase 2 with `aws sts get-caller-identity --profile aws-sre-slo-lab-deployer`. If that fails, stop and write the reason at the top of `PROGRESS.md`.
-- Tag every resource with `Project=aws-sre-slo-lab`, `Ephemeral=true`, `ManagedBy=<tool>` and `Owner=alvieirvansyah`.
-- Use AWS only. Where a requirement names another hyperscaler, use the equivalent stated in `SPECS.md`.
-- IaC: Terraform plus one CloudFormation stack (`infra/`). Don't create resources by hand in the console: every cloud resource comes from code in `infra/`. Keep IaC state local and gitignored.
+- Subscription: the one shown by `az account show`. Start Phase 2 with `az account show`. If it fails or shows no subscription, stop and write the reason at the top of `PROGRESS.md` (the owner must run `az login`). Pass `--subscription <id>` explicitly in every script.
+- Region: **`southeastasia`**. Everything lives in one resource group **`rg-azure-sre-slo-lab`**, created by IaC. Register any resource provider the stack needs (`az provider register`) before the first apply.
+- Quota and SKU: check `az vm list-skus` and the regional vCPU quota before sizing. In this subscription earlier projects found AKS and VM sizes in the FX series (`Standard_FX2ms_v2`) available and `Standard_D2ds_v4` / B-series VMs not offered. Azure Database for PostgreSQL worked as `GP_Standard_D2ds_v4` (B1ms was refused more than once). Azure Cache for Redis Basic C0 takes about 25 minutes to create, so start it first.
+- Tag the group and every resource with `Project=azure-sre-slo-lab`, `Ephemeral=true`, `ManagedBy=<tool>` and `Owner=alvieirvansyah`.
+- Use Azure only. Where a requirement names another hyperscaler, use the equivalent stated in `SPECS.md`.
+- IaC: Terraform (azurerm) plus one Bicep template (`infra/`). Don't create resources by hand in the console: every cloud resource comes from code in `infra/`. Keep IaC state local and gitignored.
 - Deployment runs **from this PC via scripts** (`scripts/deploy.sh`, `scripts/destroy.sh`). GitHub Actions only builds and tests, and never holds cloud credentials.
 
 ## 5. Phases and gates
@@ -104,13 +104,13 @@ proof/
 
 ## 9. Cost and safety guardrails
 
-- Use the smallest viable sizes: EKS with one t3.medium node, RDS db.t4g.micro single AZ, ElastiCache cache.t4g.micro, Lambda 128 MB, no NAT gateway (public subnets).
-- **No NAT gateways or firewall appliances.** Also no HA or multi-zone databases, provisioned IOPS, reserved capacity, domains, or Marketplace subscriptions.
-- Databases: delete protection off, skip the final snapshot, minimal backup retention. Buckets and registries are force-destroyable. Log retention 1 day, created by IaC so it is destroyed with it.
+- Use the smallest viable sizes: AKS with one `Standard_FX2ms_v2` node, PostgreSQL Flexible Server `GP_Standard_D2ds_v4` single zone, Azure Cache for Redis Basic C0, Functions on the Consumption plan, no NAT gateway.
+- **No NAT gateways, Azure Firewall, Application Gateway or Bastion.** Also no Premium SKUs, HA or zone-redundant databases, provisioned IOPS, reserved capacity, domains, or Marketplace subscriptions.
+- Databases: no zone redundancy or geo-redundant backup, minimal backup retention, no resource locks. Storage accounts and registries go away with the resource group. Log retention 1 day, created by IaC so it is destroyed with it.
 - Public app endpoints are fine for the showcase. Keep databases private. Don't open SSH or database ports to the internet and don't use SSH at all.
 - Don't send real emails or SMS, and don't call paid third-party APIs. Anything external is mocked unless `SPECS.md` says otherwise.
-- `scripts/destroy.sh` must be idempotent and safe to re-run. It first removes anything that would block the destroy (delete Helm releases and LoadBalancer services, scale to 0, empty ECR and S3).
-- `scripts/verify-destroyed.sh` lists anything still tagged Project=aws-sre-slo-lab through the tagging API and runs the specific checks in `SPECS.md` §11. It exits non-zero if anything billable remains. Tag/label indexes can lag by minutes, so confirm each hit with a direct describe call before failing.
+- `scripts/destroy.sh` must be idempotent and safe to re-run. It first removes anything that would block the destroy (delete Helm releases and LoadBalancer services, scale to 0). Then it runs `terraform destroy` or, if that fails, deletes the resource group `rg-azure-sre-slo-lab`, and waits until `az group exists` is false.
+- `scripts/verify-destroyed.sh` checks that `az group exists -n rg-azure-sre-slo-lab` is false, runs `az resource list --tag Project=azure-sre-slo-lab` and runs the specific checks in `SPECS.md` §11. It exits non-zero if anything billable remains. Tag/label indexes can lag by minutes, so confirm each hit with a direct describe call before failing.
 
 ## 10. Git and CI
 
@@ -124,7 +124,9 @@ proof/
 - Two SLOs only: availability (99.5 percent) and latency (p95 under 300 ms); both live in `slo/slos.yaml` and generate the Prometheus rules.
 - Datadog is not used; OpenTelemetry, Prometheus and Grafana cover metrics, traces and dashboards. Log the swap in `docs/DECISIONS.md`.
 - The Jenkins pipeline builds the same image as GitHub Actions; show one run of each.
-- One CloudFormation stack (Lambda plus SQS) and the rest in Terraform, to show both tools.
+- One Bicep deployment (Function App plus Service Bus) and the rest in Terraform, to show both tools. Bicep is the Azure counterpart of the CloudFormation requirement in the jobs.
+
+- Cloud changed from AWS to Azure on 2026-12-12, before any code was written. Log it as the first line of `docs/DECISIONS.md`.
 
 ## 12. Definition of done
 

@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rabbitmq
+  labels: {{- include "payments.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: rabbitmq}}
+  template:
+    metadata: {labels: {app: rabbitmq}}
+    spec:
+      enableServiceLinks: false   # a Service named rabbitmq would inject RABBITMQ_PORT=tcp://..., which breaks the broker
+      securityContext: {runAsUser: 100, runAsGroup: 101, fsGroup: 101}   # the image's rabbitmq user; as root the Erlang cookie is unreadable
+      containers:
+        - name: rabbitmq
+          image: {{ .Values.images.rabbitmq }}
+          ports: [{containerPort: 5672}, {containerPort: 15672}]
+          readinessProbe: {exec: {command: [rabbitmq-diagnostics, -q, ping]}, periodSeconds: 5, failureThreshold: 30}
+          resources: {requests: {cpu: 100m, memory: 256Mi}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: rabbitmq}
+spec:
+  selector: {app: rabbitmq}
+  ports: [{name: amqp, port: 5672}, {name: management, port: 15672}]

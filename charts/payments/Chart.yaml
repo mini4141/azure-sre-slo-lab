@@ -1,0 +1,6 @@
+apiVersion: v2
+name: payments
+description: Payments service, RabbitMQ and the observability stack (OpenTelemetry collector, Prometheus, Alertmanager, Grafana, Loki)
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

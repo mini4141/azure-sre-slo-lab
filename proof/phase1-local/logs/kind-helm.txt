@@ -1,0 +1,73 @@
+sha256:3b2b8ba4149009bbe445a2e31e7b7916a7fb557796d6452e2eed6c06a90886ed
+Creating cluster "slo" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Waiting ≤ 2m0s for control-plane = Ready ⏳  ...
+ ✓ Waiting ≤ 2m0s for control-plane = Ready ⏳
+ • Ready after 15s 💚
+Set kubectl context to "kind-slo"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-slo
+
+Have a nice day! 👋
+Image: "azure-sre-slo-lab:dev" with ID "sha256:3b2b8ba4149009bbe445a2e31e7b7916a7fb557796d6452e2eed6c06a90886ed" not yet present on node "slo-control-plane", loading...
+Release "payments" does not exist. Installing it now.
+NAME: payments
+LAST DEPLOYED: Sat Dec 12 19:31:07 2026
+NAMESPACE: payments
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE: None
+NAME                              READY   STATUS    RESTARTS        AGE
+alertmanager-78bc567444-mwpcf     1/1     Running   0               3m23s
+grafana-848c46c864-2rpm8          1/1     Running   0               3m23s
+loki-84b85c86dd-4fflc             1/1     Running   0               3m23s
+otel-collector-85d9878db7-bdwfv   1/1     Running   0               3m23s
+payments-7c9cb6cf9f-7l4ht         1/1     Running   0               3m23s
+postgres-6d8c647d86-pt25x         1/1     Running   0               3m23s
+prometheus-6d4c4d4d56-sms7j       1/1     Running   0               3m23s
+rabbitmq-66847958f-vbj4w          1/1     Running   0               3m23s
+redis-548999b58b-c95sr            1/1     Running   0               3m23s
+webhook-777fb8d9d7-cxm4z          1/1     Running   0               3m23s
+worker-54b47756d-8lmbh            1/1     Running   2 (2m18s ago)   3m23s
+{"requests": 199, "by_status": {"201": 123, "200": 76}}
+[
+ {
+  "metric": {
+   "code": "200"
+  },
+  "value": [
+   1797078913.284,
+   "76"
+  ]
+ },
+ {
+  "metric": {
+   "code": "201"
+  },
+  "value": [
+   1797078913.284,
+   "123"
+  ]
+ }
+]
+Error budget report, last 2m (SLO window 30d)
+slo            objective  requests     bad  error ratio  burn rate  30d budget used
+availability       99.5%       141       0       0.0000       0.0x             0.0%
+latency            95.0%       141       0       0.0000       0.0x             0.0%
+==> Linting charts/payments
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed

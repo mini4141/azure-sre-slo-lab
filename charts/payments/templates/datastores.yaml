@@ -1,0 +1,54 @@
+{{- if .Values.datastores.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  labels: {{- include "payments.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: postgres}}
+  template:
+    metadata: {labels: {app: postgres}}
+    spec:
+      containers:
+        - name: postgres
+          image: {{ .Values.images.postgres }}
+          env:
+            - {name: POSTGRES_USER, value: payments}
+            - {name: POSTGRES_PASSWORD, value: {{ .Values.secrets.postgresPassword | quote }}}
+            - {name: POSTGRES_DB, value: payments}
+          ports: [{containerPort: 5432}]
+          readinessProbe: {exec: {command: [pg_isready, -U, payments]}, periodSeconds: 3}
+          resources: {{- toYaml .Values.resources.medium | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: postgres}
+spec:
+  selector: {app: postgres}
+  ports: [{port: 5432}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  labels: {{- include "payments.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: redis}}
+  template:
+    metadata: {labels: {app: redis}}
+    spec:
+      containers:
+        - name: redis
+          image: {{ .Values.images.redis }}
+          ports: [{containerPort: 6379}]
+          resources: {{- toYaml .Values.resources.small | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: redis}
+spec:
+  selector: {app: redis}
+  ports: [{port: 6379}]
+{{- end }}

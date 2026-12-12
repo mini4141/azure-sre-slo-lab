@@ -1,0 +1,45 @@
+# promtool test rules observability/rules/tests/slo-rules.test.yml
+# 100 good requests a minute; from minute 11 on, 40 more a minute fail with 503 (about 29 percent errors).
+rule_files:
+  - ../slo-rules.yml
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'http_requests_total{route="/payments", code="201"}'
+        values: '0+100x70'
+      - series: 'http_requests_total{route="/payments", code="503"}'
+        values: '0x10 40+40x60'
+      - series: 'http_request_duration_seconds_count{route="/payments", method="POST"}'
+        values: '0+140x70'
+      - series: 'http_request_duration_seconds_bucket{route="/payments", method="POST", le="0.3"}'
+        values: '0+140x70'
+    alert_rule_test:
+      - eval_time: 8m                      # healthy: nothing fires
+        alertname: SLOBurnRatePage
+        exp_alerts: []
+      - eval_time: 18m                     # 7 minutes into the fault: both windows are over 14.4x; the latency SLO stays quiet because only one alert is expected
+        alertname: SLOBurnRatePage
+        exp_alerts:
+          - exp_labels: {severity: page, slo: availability}
+            exp_annotations:
+              summary: availability SLO is burning its error budget at 14.4x or more (5m and 1h windows)
+              runbook: runbooks/high-burn-rate.md
+      - eval_time: 30m                     # the slower ticket alert follows
+        alertname: SLOBurnRateTicket
+        exp_alerts:
+          - exp_labels: {severity: ticket, slo: availability}
+            exp_annotations:
+              summary: availability SLO is burning its error budget at 6x or more (30m and 6h windows)
+              runbook: runbooks/high-burn-rate.md
+    promql_expr_test:
+      - expr: slo:sli_error:ratio_rate5m{slo="latency"}
+        eval_time: 18m
+        exp_samples:
+          - labels: 'slo:sli_error:ratio_rate5m{slo="latency"}'
+            value: 0
+      - expr: slo:burn_rate:ratio_rate5m{slo="availability"}
+        eval_time: 8m
+        exp_samples:
+          - labels: 'slo:burn_rate:ratio_rate5m{slo="availability"}'
+            value: 0

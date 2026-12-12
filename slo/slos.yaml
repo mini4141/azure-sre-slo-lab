@@ -1,0 +1,22 @@
+# Two SLOs for the payments service. observability/rules/slo-rules.yml is generated from this file:
+#   python -m slo.generator slo/slos.yaml observability/rules/slo-rules.yml
+# `{w}` in an indicator query is replaced by each rule window (5m, 30m, 1h, 6h).
+service: payments
+window: 30d                  # the SLO window the objective is defined over
+rule_windows: [5m, 30m, 1h, 6h]
+burn_alerts:                 # multi-window, multi-burn-rate (short window confirms the long one)
+  - {severity: page,   burn_rate: 14.4, short: 5m,  long: 1h, for: 1m}   # 2 percent of a 30 day budget in 1 hour
+  - {severity: ticket, burn_rate: 6,    short: 30m, long: 6h, for: 5m}   # 5 percent of a 30 day budget in 6 hours
+slos:
+  - name: availability
+    objective: 99.5
+    description: Payment requests that do not fail with a 5xx
+    total: 'sum(rate(http_requests_total{route=~"/payments.*"}[{w}]))'
+    bad: 'sum(rate(http_requests_total{route=~"/payments.*",code=~"5.."}[{w}]))'
+  - name: latency
+    objective: 95.0
+    description: p95 under 300 ms, written as 95 percent of requests finishing within 0.3 s
+    total: 'sum(rate(http_request_duration_seconds_count{route=~"/payments.*"}[{w}]))'
+    bad: >-
+      sum(rate(http_request_duration_seconds_count{route=~"/payments.*"}[{w}]))
+      - sum(rate(http_request_duration_seconds_bucket{route=~"/payments.*",le="0.3"}[{w}]))

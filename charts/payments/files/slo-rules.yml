@@ -1,0 +1,94 @@
+# Generated from slo/slos.yaml by slo/generator.py. Do not edit by hand.
+groups:
+- name: slo-availability-recording
+  rules:
+  - record: slo:sli_error:ratio_rate5m
+    expr: ((sum(rate(http_requests_total{route=~"/payments.*",code=~"5.."}[5m]))) or vector(0)) / (sum(rate(http_requests_total{route=~"/payments.*"}[5m])))
+    labels:
+      slo: availability
+  - record: slo:sli_error:ratio_rate30m
+    expr: ((sum(rate(http_requests_total{route=~"/payments.*",code=~"5.."}[30m]))) or vector(0)) / (sum(rate(http_requests_total{route=~"/payments.*"}[30m])))
+    labels:
+      slo: availability
+  - record: slo:sli_error:ratio_rate1h
+    expr: ((sum(rate(http_requests_total{route=~"/payments.*",code=~"5.."}[1h]))) or vector(0)) / (sum(rate(http_requests_total{route=~"/payments.*"}[1h])))
+    labels:
+      slo: availability
+  - record: slo:sli_error:ratio_rate6h
+    expr: ((sum(rate(http_requests_total{route=~"/payments.*",code=~"5.."}[6h]))) or vector(0)) / (sum(rate(http_requests_total{route=~"/payments.*"}[6h])))
+    labels:
+      slo: availability
+  - record: slo:burn_rate:ratio_rate5m
+    expr: slo:sli_error:ratio_rate5m{slo="availability"} / 0.005
+    labels:
+      slo: availability
+  - record: slo:budget_consumed:ratio_1h
+    expr: slo:sli_error:ratio_rate1h{slo="availability"} / 0.005 * 3600 / 2592000
+    labels:
+      slo: availability
+- name: slo-availability-alerts
+  rules:
+  - alert: SLOBurnRatePage
+    expr: slo:sli_error:ratio_rate5m{slo="availability"} > 0.072 and slo:sli_error:ratio_rate1h{slo="availability"} > 0.072
+    for: 1m
+    labels:
+      severity: page
+      slo: availability
+    annotations:
+      summary: availability SLO is burning its error budget at 14.4x or more (5m and 1h windows)
+      runbook: runbooks/high-burn-rate.md
+  - alert: SLOBurnRateTicket
+    expr: slo:sli_error:ratio_rate30m{slo="availability"} > 0.03 and slo:sli_error:ratio_rate6h{slo="availability"} > 0.03
+    for: 5m
+    labels:
+      severity: ticket
+      slo: availability
+    annotations:
+      summary: availability SLO is burning its error budget at 6x or more (30m and 6h windows)
+      runbook: runbooks/high-burn-rate.md
+- name: slo-latency-recording
+  rules:
+  - record: slo:sli_error:ratio_rate5m
+    expr: ((sum(rate(http_request_duration_seconds_count{route=~"/payments.*"}[5m])) - sum(rate(http_request_duration_seconds_bucket{route=~"/payments.*",le="0.3"}[5m]))) or vector(0)) / (sum(rate(http_request_duration_seconds_count{route=~"/payments.*"}[5m])))
+    labels:
+      slo: latency
+  - record: slo:sli_error:ratio_rate30m
+    expr: ((sum(rate(http_request_duration_seconds_count{route=~"/payments.*"}[30m])) - sum(rate(http_request_duration_seconds_bucket{route=~"/payments.*",le="0.3"}[30m]))) or vector(0)) / (sum(rate(http_request_duration_seconds_count{route=~"/payments.*"}[30m])))
+    labels:
+      slo: latency
+  - record: slo:sli_error:ratio_rate1h
+    expr: ((sum(rate(http_request_duration_seconds_count{route=~"/payments.*"}[1h])) - sum(rate(http_request_duration_seconds_bucket{route=~"/payments.*",le="0.3"}[1h]))) or vector(0)) / (sum(rate(http_request_duration_seconds_count{route=~"/payments.*"}[1h])))
+    labels:
+      slo: latency
+  - record: slo:sli_error:ratio_rate6h
+    expr: ((sum(rate(http_request_duration_seconds_count{route=~"/payments.*"}[6h])) - sum(rate(http_request_duration_seconds_bucket{route=~"/payments.*",le="0.3"}[6h]))) or vector(0)) / (sum(rate(http_request_duration_seconds_count{route=~"/payments.*"}[6h])))
+    labels:
+      slo: latency
+  - record: slo:burn_rate:ratio_rate5m
+    expr: slo:sli_error:ratio_rate5m{slo="latency"} / 0.05
+    labels:
+      slo: latency
+  - record: slo:budget_consumed:ratio_1h
+    expr: slo:sli_error:ratio_rate1h{slo="latency"} / 0.05 * 3600 / 2592000
+    labels:
+      slo: latency
+- name: slo-latency-alerts
+  rules:
+  - alert: SLOBurnRatePage
+    expr: slo:sli_error:ratio_rate5m{slo="latency"} > 0.72 and slo:sli_error:ratio_rate1h{slo="latency"} > 0.72
+    for: 1m
+    labels:
+      severity: page
+      slo: latency
+    annotations:
+      summary: latency SLO is burning its error budget at 14.4x or more (5m and 1h windows)
+      runbook: runbooks/high-burn-rate.md
+  - alert: SLOBurnRateTicket
+    expr: slo:sli_error:ratio_rate30m{slo="latency"} > 0.3 and slo:sli_error:ratio_rate6h{slo="latency"} > 0.3
+    for: 5m
+    labels:
+      severity: ticket
+      slo: latency
+    annotations:
+      summary: latency SLO is burning its error budget at 6x or more (30m and 6h windows)
+      runbook: runbooks/high-burn-rate.md

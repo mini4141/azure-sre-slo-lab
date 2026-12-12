@@ -1,0 +1,5 @@
+Checking observability/rules/slo-rules.yml
+  SUCCESS: 16 rules found
+
+  SUCCESS
+

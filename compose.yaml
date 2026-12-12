@@ -1,0 +1,92 @@
+name: slo
+x-app: &app
+  build: {context: ., target: runtime}
+  image: azure-sre-slo-lab:dev
+  environment: &app-env
+    DATABASE_URL: postgresql://payments:${POSTGRES_PASSWORD:-payments}@postgres:5432/payments
+    REDIS_URL: redis://redis:6379/0
+    RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-guest}:${RABBITMQ_DEFAULT_PASS:-guest}@rabbitmq:5672/%2F
+    OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+    FAULT_ERROR_RATE: ${FAULT_ERROR_RATE:-0}
+  depends_on:
+    postgres: {condition: service_healthy}
+    redis: {condition: service_healthy}
+    rabbitmq: {condition: service_healthy}
+    otel-collector: {condition: service_started}
+
+services:
+  payments:
+    <<: *app
+    ports: ["8000:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/healthz')"]
+      interval: 5s
+      retries: 20
+  worker:
+    <<: *app
+    command: ["python", "-m", "app.worker"]
+    environment: {<<: *app-env, OTEL_SERVICE_NAME: payments-worker}
+  checks-function:      # the Azure Function handler running locally against the RabbitMQ stand-in for Service Bus
+    <<: *app
+    command: ["python", "functions/local_runner.py"]
+  webhook:
+    <<: *app
+    command: ["python", "-m", "tools.webhook"]
+    depends_on: {}
+    ports: ["8099:8099"]
+    environment: {}
+
+  postgres:
+    image: postgres:16.6-alpine
+    environment: {POSTGRES_USER: payments, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-payments}", POSTGRES_DB: payments}
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U payments"], interval: 3s, retries: 30}
+  redis:
+    image: redis:7.4.1-alpine
+    healthcheck: {test: ["CMD", "redis-cli", "ping"], interval: 3s, retries: 30}
+  rabbitmq:
+    image: rabbitmq:3.13.7-management-alpine
+    ports: ["15672:15672"]
+    healthcheck: {test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"], interval: 5s, retries: 30}
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.116.1
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes: ["./observability/otel-collector.yaml:/etc/otelcol/config.yaml:ro"]
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=1d", "--web.enable-lifecycle"]
+    ports: ["9090:9090"]
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observability/rules/slo-rules.yml:/etc/prometheus/rules/slo-rules.yml:ro
+  alertmanager:
+    image: prom/alertmanager:v0.28.0
+    ports: ["9093:9093"]
+    volumes: ["./observability/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro"]
+  loki:
+    image: grafana/loki:3.3.2
+    command: ["-config.file=/etc/loki/loki.yaml"]
+    ports: ["3100:3100"]
+    volumes: ["./observability/loki.yaml:/etc/loki/loki.yaml:ro"]
+  grafana:
+    image: grafana/grafana:11.4.0
+    ports: ["3000:3000"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      - ./observability/grafana/datasources.yml:/etc/grafana/provisioning/datasources/datasources.yml:ro
+      - ./observability/grafana/dashboards.yml:/etc/grafana/provisioning/dashboards/dashboards.yml:ro
+      - ./observability/grafana/slo-dashboard.json:/var/lib/grafana/dashboards/slo-dashboard.json:ro
+
+  jenkins:
+    profiles: [ci]
+    build: ci/jenkins
+    image: azure-sre-slo-lab-jenkins:dev
+    user: root
+    ports: ["8081:8080"]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - .:/repo:ro

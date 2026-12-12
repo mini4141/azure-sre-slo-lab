@@ -1,0 +1,15 @@
+/.env
+.local/
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+tfplan
+kubeconfig*
+*.pem
+*.key
+__pycache__/
+.venv/
+node_modules/
+test-reports/
+*.zip

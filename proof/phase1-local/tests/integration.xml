@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="20.593" timestamp="2026-12-12T12:05:17.680283+00:00" hostname="4d157bc5bbaf"><testcase classname="tests.integration.test_stack" name="test_payment_flows_through_postgres_redis_and_rabbitmq" time="19.385" /></testsuite></testsuites>

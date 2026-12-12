@@ -1,0 +1,11 @@
+route:
+  receiver: webhook
+  group_by: [alertname, slo]
+  group_wait: 5s
+  group_interval: 30s
+  repeat_interval: 1h
+receivers:
+  - name: webhook
+    webhook_configs:
+      - url: http://webhook:8099/hook
+        send_resolved: true
