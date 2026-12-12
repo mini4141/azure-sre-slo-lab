@@ -49,4 +49,4 @@
 ## Phase 4: write-up
 
 - [x] `docs/PORTFOLIO.md`, `README.md`
-- [ ] disk check, everything pushed
+- [x] disk check (free 41.45 GiB vs baseline 35.99 GiB after compaction), everything pushed
