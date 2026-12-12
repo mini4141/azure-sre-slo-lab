@@ -1,4 +1,4 @@
-// Async path: Service Bus queue `checks` and a Python Function App (Consumption) that handles each message and
+// Async path: Service Bus queue `checks` and a Python Function App (Flex Consumption) that handles each message and
 // writes the verdict to a blob. The Azure counterpart of a CloudFormation stack with a queue and a Lambda.
 param location string = resourceGroup().location
 param tags object = {
@@ -62,13 +62,19 @@ resource functionRule 'Microsoft.ServiceBus/namespaces/authorizationRules@2024-0
   properties: { rights: ['Listen', 'Send', 'Manage'] }
 }
 
+// Flex Consumption: the classic Consumption plan (Y1) has quota 0 in this subscription.
 resource plan 'Microsoft.Web/serverfarms@2023-12-01' = {
   name: planName
   location: location
   tags: tags
-  kind: 'linux'
-  sku: { name: 'Y1', tier: 'Dynamic' }
+  kind: 'functionapp'
+  sku: { name: 'FC1', tier: 'FlexConsumption' }
   properties: { reserved: true }
+}
+
+resource deployContainer 'Microsoft.Storage/storageAccounts/blobServices/containers@2023-05-01' = {
+  parent: blobService
+  name: 'deploy'
 }
 
 var storageConnection = 'DefaultEndpointsProtocol=https;AccountName=${storage.name};AccountKey=${storage.listKeys().keys[0].value};EndpointSuffix=${environment().suffixes.storage}'
@@ -82,16 +88,24 @@ resource functionApp 'Microsoft.Web/sites@2023-12-01' = {
   properties: {
     serverFarmId: plan.id
     httpsOnly: true
+    functionAppConfig: {
+      deployment: {
+        storage: {
+          type: 'blobContainer'
+          value: '${storage.properties.primaryEndpoints.blob}${deployContainer.name}'
+          authentication: { type: 'StorageAccountConnectionString', storageAccountConnectionStringName: 'DEPLOYMENT_STORAGE_CONNECTION_STRING' }
+        }
+      }
+      scaleAndConcurrency: { maximumInstanceCount: 40, instanceMemoryMB: 2048 }
+      runtime: { name: 'python', version: '3.12' }
+    }
     siteConfig: {
-      linuxFxVersion: 'PYTHON|3.12'
       minTlsVersion: '1.2'
       ftpsState: 'Disabled'
       appSettings: [
         { name: 'AzureWebJobsStorage', value: storageConnection }
-        { name: 'FUNCTIONS_EXTENSION_VERSION', value: '~4' }
-        { name: 'FUNCTIONS_WORKER_RUNTIME', value: 'python' }
+        { name: 'DEPLOYMENT_STORAGE_CONNECTION_STRING', value: storageConnection }
         { name: 'ServiceBusConnection', value: functionRule.listKeys().primaryConnectionString }
-        { name: 'SCM_DO_BUILD_DURING_DEPLOYMENT', value: 'true' }
       ]
     }
   }

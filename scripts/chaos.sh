@@ -31,8 +31,10 @@ wait_alert() { # status, since, timeout seconds
 }
 
 # a page that is still firing from an earlier run would never produce a new notification: start from quiet
-firing="$(run python -c "import json, urllib.parse as p, urllib.request as u; print(len(json.load(u.urlopen('http://prometheus:9090/api/v1/query?' + p.urlencode({'query': 'ALERTS{alertstate=\"firing\"}'})))['data']['result']))")"
-[ "$firing" = 0 ] || { echo "an alert is still firing from an earlier run: revert the fault (python -m tools.fault 0), wait for it to resolve or restart the stack" >&2; exit 1; }
+firing_count() { run python -c "import json, urllib.parse as p, urllib.request as u; print(len(json.load(u.urlopen('http://prometheus:9090/api/v1/query?' + p.urlencode({'query': 'ALERTS{alertname=\"SLOBurnRatePage\",alertstate=\"firing\"}'})))['data']['result']))"; }
+run python -m tools.fault 0 >/dev/null
+for _ in $(seq 1 60); do [ "$(firing_count)" = 0 ] && break; log "an alert from an earlier run is still firing, waiting"; sleep 10; done
+[ "$(firing_count)" = 0 ] || { echo "an alert is still firing: revert the fault (python -m tools.fault 0) and wait for it to resolve" >&2; exit 1; }
 log "drill ($MODE): fault is off, resetting"
 run python -m tools.fault 0 >/dev/null
 run sh -c 'rm -f /tmp/loadgen.stop; nohup python -m tools.loadgen --rps 10 --duration 1500 > /tmp/loadgen.out 2>&1 &'

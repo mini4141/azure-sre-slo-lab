@@ -1,0 +1,10 @@
+NAME                             READY   STATUS    RESTARTS   AGE
+alertmanager-699f9b6b44-mf6gj    1/1     Running   0          57s
+grafana-587b5f896f-cscw2         1/1     Running   0          57s
+loki-97cbb68f9-rtk5g             1/1     Running   0          57s
+otel-collector-74b996647-wkgtx   1/1     Running   0          57s
+payments-7795b96899-8lk7p        1/1     Running   0          57s
+prometheus-6756995699-x9dsb      1/1     Running   0          57s
+rabbitmq-7dd8d7cc87-l9c9g        1/1     Running   0          58s
+webhook-7d94b68f5b-c47g9         1/1     Running   0          57s
+worker-6f4976f9c-r7pvb           1/1     Running   0          57s

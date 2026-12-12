@@ -1,0 +1,12 @@
+# payments publish each check to the Service Bus queue 'checks'; the Function (Service Bus trigger) writes one blob per message
+Queue    Active    DeadLetter
+-------  --------  ------------
+checks   0         0
+
+blobs in container 'checks':
+3368
+
+three of them:
+{"payment_id": "<ID>", "verdict": "ok"}
+{"payment_id": "<ID>", "verdict": "ok"}
+{"payment_id": "<ID>", "verdict": "ok"}

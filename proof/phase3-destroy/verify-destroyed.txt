@@ -1,0 +1,13 @@
+ok   resource group rg-azure-sre-slo-lab does not exist
+ok   AKS node resource group does not exist
+ok   no AKS cluster for azure-sre-slo-lab
+ok   no PostgreSQL Flexible Server for azure-sre-slo-lab
+ok   no Azure Cache for Redis for azure-sre-slo-lab
+ok   no Function App for azure-sre-slo-lab
+ok   no Service Bus namespace for azure-sre-slo-lab
+ok   no Container Registry for azure-sre-slo-lab
+ok   no load balancer for azure-sre-slo-lab
+ok   no managed disk for azure-sre-slo-lab
+ok   no public IP for azure-sre-slo-lab
+ok   no Storage account for azure-sre-slo-lab
+ok   no resource tagged Project=azure-sre-slo-lab

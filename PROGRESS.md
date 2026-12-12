@@ -1,5 +1,7 @@
 # Progress
 
+> Cloud window started 2026-12-12T13:55:21Z (first Azure resource); hard limit 2 h. Destroyed and verified 2026-12-12T15:07Z (about 70 min).
+
 ## Baseline (before the project was built, 2026-12-12)
 
 - Free space on C: 35.99 GiB (`df`, 37,735,112 KB); Docker WSL disk `docker_data.vhdx` 12.97 GiB (13,922,992,128 bytes)
@@ -11,8 +13,8 @@
 
 ## Coverage matrix (SPECS section 2)
 
-- [ ] Terraform for Azure infrastructure: `infra/`, `phase2-cloud/resources.txt`
-- [ ] Infrastructure templates (Bicep): `infra/bicep/async.bicep`, `logs/bicep-deploy.txt`
+- [x] Terraform for Azure infrastructure: `infra/`, `phase2-cloud/resources.txt`
+- [x] Infrastructure templates (Bicep): `infra/bicep/async.bicep`, `logs/bicep-deploy.txt`
 - [x] AKS and Kubernetes, Helm: `charts/`, `logs/helm-lint.txt`
 - [x] SLOs and error budgets: `slo/`, `screenshots/01-slo.png`
 - [x] Burn-rate alerting: `observability/rules`, `logs/promtool-test.txt`
@@ -22,7 +24,7 @@
 - [x] Serverless pieces (Azure Functions): `functions/`, `logs/function-invoke.txt`
 - [x] PostgreSQL, Redis, RabbitMQ operations: `service/`, `charts/`, `logs/tests-python.txt`
 - [x] Python automation: `tools/`, `logs/budget-report.txt`
-- [ ] Identity, RBAC and tagging basics: `infra/identity.tf`, `phase2-cloud/resources.txt`
+- [x] Identity, RBAC and tagging basics: `infra/identity.tf`, `phase2-cloud/resources.txt`
 
 ## Phase 0: scaffold
 
@@ -37,13 +39,14 @@
 
 ## Phase 2: cloud (SPECS section 10)
 
-- [ ] `screenshots/01-cloud-slo.png`, `02-cloud-alert.png`
-- [ ] `logs/cloud-drill.txt`, `resources.txt`
+- [x] `screenshots/01-cloud-slo.png`, `02-cloud-alert.png`
+- [x] `logs/cloud-drill.txt`, `resources.txt`
 
 ## Phase 3: destroy (SPECS section 11)
 
-- [ ] `scripts/destroy.sh` and `scripts/verify-destroyed.sh` exit 0; output in `proof/phase3-destroy/`
+- [x] `scripts/destroy.sh` and `scripts/verify-destroyed.sh` exit 0; output in `proof/phase3-destroy/`
 
 ## Phase 4: write-up
 
-- [ ] `docs/PORTFOLIO.md`, `README.md`, disk check, everything pushed
+- [x] `docs/PORTFOLIO.md`, `README.md`
+- [ ] disk check, everything pushed

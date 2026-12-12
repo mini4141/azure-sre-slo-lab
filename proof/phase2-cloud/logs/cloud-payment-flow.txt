@@ -1,0 +1,14 @@
+POST /payments -> 201
+{
+  "id": "<ID>",
+  "amount": "42.00",
+  "currency": "EUR",
+  "status": "created",
+  "created_at": "2026-12-12T14:48:32.458126+00:00"
+}
+GET /payments/{id} -> 200 (served from the Redis cache)
+PostgreSQL row: (UUID('<ID>'), Decimal('42.00'), 'EUR', 'checked')  (status 'checked' = the worker consumed the RabbitMQ message)
+Redis key payment:<ID> ttl=58s
+RabbitMQ queue checks: 0 waiting
+RabbitMQ queue checks: 0 waiting
+trace_id of the POST: see the collector log and Loki lines for <ID>

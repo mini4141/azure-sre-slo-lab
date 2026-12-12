@@ -1,0 +1,46 @@
+# az resource list -g rg-azure-sre-slo-lab (ids redacted)
+Name                                                 Location       Project
+---------------------------------------------------  -------------  -----------------
+id-payments                                          southeastasia  azure-sre-slo-lab
+vnet-slo                                             southeastasia  azure-sre-slo-lab
+slolab2n5os                                          southeastasia  azure-sre-slo-lab
+slolab.private.postgres.database.azure.com           global         azure-sre-slo-lab
+redis-slo-2n5os                                      southeastasia  azure-sre-slo-lab
+log-slo-2n5os                                        southeastasia  azure-sre-slo-lab
+slolab.private.postgres.database.azure.com/slo-vnet  global         azure-sre-slo-lab
+aks-slo                                              southeastasia  azure-sre-slo-lab
+pg-slo-2n5os                                         southeastasia  azure-sre-slo-lab
+ContainerInsights(log-slo-2n5os)                     southeastasia
+sb-slo-6kpqk                                         southeastasia  azure-sre-slo-lab
+stslofn6kpqk                                         southeastasia  azure-sre-slo-lab
+plan-slo-fn                                          southeastasia  azure-sre-slo-lab
+func-slo-6kpqk                                       southeastasia  azure-sre-slo-lab
+
+# AKS node
+NAME       
+aks-system-56225713-vmss000000   Ready    <none>
+
+# PostgreSQL
+Name          Sku               Version    Public
+------------  ----------------  ---------  --------
+pg-slo-2n5os  Standard_D2ds_v4  16         Disabled
+
+# Redis
+Name             Sku    TlsOnly    MinTls
+---------------  -----  ---------  --------
+redis-slo-2n5os  Basic  False      1.2
+
+# Function App and Service Bus
+Name
+--------------
+func-slo-6kpqk
+Queue    Status    MaxDeliveryCount
+-------  --------  ------------------
+checks   Active    5
+
+# Identity and RBAC
+Role         ScopeType
+-----------  ---------------------------------------
+Reader       Microsoft.Authorization/roleAssignments
+Contributor  Microsoft.Authorization/roleAssignments
+AcrPull      Microsoft.Authorization/roleAssignments

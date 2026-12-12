@@ -1,0 +1,38 @@
+# az deployment group create -f infra/bicep/async.bicep (ids redacted)
+{
+  "outputs": {
+    "functionAppName": {
+      "type": "String",
+      "value": "func-slo-6kpqk"
+    },
+    "sendRuleName": {
+      "type": "String",
+      "value": "send"
+    },
+    "serviceBusName": {
+      "type": "String",
+      "value": "sb-slo-6kpqk"
+    },
+    "storageAccountName": {
+      "type": "String",
+      "value": "stslofn6kpqk"
+    }
+  },
+  "state": "Succeeded"
+}
+Resource                     State
+---------------------------  ---------
+func-slo-6kpqk               Succeeded
+plan-slo-fn                  Succeeded
+stslofn6kpqk/default/deploy  Succeeded
+stslofn6kpqk/default/checks  Succeeded
+stslofn6kpqk/default         Succeeded
+sb-slo-6kpqk/functions       Succeeded
+sb-slo-6kpqk/checks          Succeeded
+sb-slo-6kpqk/functions       Succeeded
+sb-slo-6kpqk/send            Succeeded
+stslofn6kpqk                 Succeeded
+stslofn6kpqk                 Succeeded
+stslofn6kpqk                 Succeeded
+sb-slo-6kpqk                 Succeeded
+                             Succeeded

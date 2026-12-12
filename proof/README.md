@@ -26,3 +26,23 @@ Every artifact is captured by `scripts/capture-proof.sh` (and the test and CI sc
 | `phase1-local/logs/postmortem.md` | Postmortem generated from the drill facts and the template |
 | `phase1-local/logs/drill/` | Raw drill files (facts, budget JSON, load generator result) |
 | `phase1-local/tests/` | JUnit XML and plain logs for every test layer |
+
+## Phase 2: cloud (Azure, southeastasia, window 13:55Z to about 15:05Z)
+
+| Artifact | What it proves |
+|---|---|
+| `phase2-cloud/resources.txt` | Deployed resources, PostgreSQL (public access disabled), Redis, Function App, Service Bus queue, role assignments (ids redacted) |
+| `phase2-cloud/screenshots/01-cloud-slo.png` (same as `cloud-01-slo.png`) | Grafana SLO dashboard on AKS while the page alert fires |
+| `phase2-cloud/screenshots/02-cloud-alert.png` (same as `cloud-05-alertmanager-firing.png`) | The burn-rate alert firing in Alertmanager on AKS |
+| `phase2-cloud/screenshots/cloud-06-prometheus-alerts.png`, `cloud-02-grafana.png`, `cloud-07-alertmanager-resolved.png` | Prometheus alerts, the dashboard after recovery, Alertmanager resolved |
+| `phase2-cloud/logs/cloud-drill.txt` (and `cloud-drill-transcript.txt`) | The drill on AKS: fault on, page at 1.6 minutes, fault off, resolved |
+| `phase2-cloud/logs/cloud-budget-report.txt`, `cloud-postmortem.md`, `cloud-webhook-alerts.json` | Budget report, generated postmortem and webhook records from the cloud drill |
+| `phase2-cloud/logs/cloud-payment-flow.txt` | A payment through Azure PostgreSQL, Azure Cache for Redis and RabbitMQ on AKS |
+| `phase2-cloud/logs/function-invoke.txt` | Service Bus queue drained, 3,368 blobs written by the Azure Function, three verdicts shown |
+| `phase2-cloud/logs/bicep-deploy.txt`, `pods.txt`, `terraform-init.txt`, `observability-flow.txt` | Bicep deployment state, pods on AKS, Terraform init, Loki logs and the log agent |
+
+## Phase 3: destroy
+
+| Artifact | What it proves |
+|---|---|
+| `phase3-destroy/verify-destroyed.txt` | `scripts/verify-destroyed.sh` exit 0: resource group, AKS node group, AKS, PostgreSQL, Redis, Function App, Service Bus, registry, load balancers, disks, public IPs, storage and tagged resources are all gone |

@@ -1,0 +1,11 @@
+--- worker (AKS)
+{"ts": "2026-12-12T14:38:14.356Z", "level": "INFO", "logger": "worker", "msg": "check processed", "payment_id": "<ID>"}
+{"ts": "2026-12-12T14:38:50.799Z", "level": "INFO", "logger": "worker", "msg": "check processed", "payment_id": "<ID>"}
+{"ts": "2026-12-12T14:48:32.489Z", "level": "INFO", "logger": "worker", "msg": "check processed", "payment_id": "<ID>"}
+--- Loki in the cluster: structured request logs
+request
+request
+request
+--- cluster logs also go to Log Analytics: the Azure Monitor agent pods on the node
+ama-logs-gsfkg                                   2/2     Running   0          45
+ama-logs-rs-76d86444df-64xjg                     1/1     Running   0          45
