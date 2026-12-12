@@ -1,0 +1,56 @@
+--- worker
+{"ts": "2026-12-12T13:42:36.219Z", "level": "INFO", "logger": "worker", "msg": "check processed", "payment_id": "3c2969e7-0dc2-4a6f-a0df-2983f664560b"}
+{"ts": "2026-12-12T13:42:57.320Z", "level": "INFO", "logger": "worker", "msg": "check processed", "payment_id": "51d7e2a7-7b80-4537-a988-991cfbf7a81a"}
+--- function handler (the same code Azure Functions runs; RabbitMQ stand-in for Service Bus)
+{"level":"INFO","logger":"checks","msg":"check handled {"payment_id": "3c2969e7-0dc2-4a6f-a0df-2983f664560b", "verdict": "ok"}"}
+{"level":"INFO","logger":"checks","msg":"check handled {"payment_id": "51d7e2a7-7b80-4537-a988-991cfbf7a81a", "verdict": "ok"}"}
+--- one trace as the collector received it (spans of POST /payments)
+    Parent ID      : 
+    ID             : d6868e2f4319ab3d
+    Name           : POST payments
+    Kind           : Internal
+    Start time     : 2026-12-12 13:33:26.853999549 +0000 UTC
+    End time       : 2026-12-12 13:33:26.898607749 +0000 UTC
+    Status code    : Unset
+    Status message : 
+Attributes:
+     -> http.route: Str(/payments)
+     -> http.status_code: Int(500)
+	{"kind": "exporter", "data_type": "traces", "name": "debug"}
+2026-12-12T13:42:39.960Z	info	Traces	{"kind": "exporter", "data_type": "traces", "name": "debug", "resource spans": 1, "spans": 4}
+2026-12-12T13:42:39.960Z	info	ResourceSpans #0
+Resource SchemaURL: 
+--
+    Parent ID      : 
+    ID             : 1b5d4ff41045b6fc
+    Name           : POST payments
+    Kind           : Internal
+    Start time     : 2026-12-12 13:42:36.178453677 +0000 UTC
+    End time       : 2026-12-12 13:42:36.21317429 +0000 UTC
+    Status code    : Unset
+    Status message : 
+Attributes:
+     -> http.route: Str(/payments)
+     -> http.status_code: Int(201)
+	{"kind": "exporter", "data_type": "traces", "name": "debug"}
+2026-12-12T13:42:59.966Z	info	Traces	{"kind": "exporter", "data_type": "traces", "name": "debug", "resource spans": 1, "spans": 6}
+2026-12-12T13:42:59.966Z	info	ResourceSpans #0
+Resource SchemaURL: 
+--
+    Parent ID      : 
+    ID             : 1dcf15d53e883922
+    Name           : POST payments
+    Kind           : Internal
+    Start time     : 2026-12-12 13:42:57.294818443 +0000 UTC
+    End time       : 2026-12-12 13:42:57.322825654 +0000 UTC
+    Status code    : Unset
+    Status message : 
+Attributes:
+     -> http.route: Str(/payments)
+     -> http.status_code: Int(201)
+Span #4
+    Trace ID       : da369bb48bebbe6e0f6f47b98fbd5eab
+--- Loki: structured request logs for the service
+request
+request
+request

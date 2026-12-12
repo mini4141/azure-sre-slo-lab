@@ -1,0 +1,2 @@
+{"level":"INFO","logger":"checks","msg":"check handled {"payment_id": "3c2969e7-0dc2-4a6f-a0df-2983f664560b", "verdict": "ok"}"}
+{"level":"INFO","logger":"checks","msg":"check handled {"payment_id": "51d7e2a7-7b80-4537-a988-991cfbf7a81a", "verdict": "ok"}"}

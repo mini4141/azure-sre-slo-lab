@@ -1,0 +1,32 @@
+[
+    {
+        "received_at": "2026-12-12T13:45:58Z",
+        "status": "firing",
+        "alertname": "SLOBurnRatePage",
+        "severity": "page",
+        "slo": "availability",
+        "summary": "availability SLO is burning its error budget at 14.4x or more (5m and 1h windows)",
+        "startsAt": "2026-12-12T13:45:53.321Z",
+        "endsAt": "0001-01-01T00:00:00Z"
+    },
+    {
+        "received_at": "2026-12-12T13:49:38Z",
+        "status": "firing",
+        "alertname": "SLOBurnRateTicket",
+        "severity": "ticket",
+        "slo": "availability",
+        "summary": "availability SLO is burning its error budget at 6x or more (30m and 6h windows)",
+        "startsAt": "2026-12-12T13:49:33.321Z",
+        "endsAt": "0001-01-01T00:00:00Z"
+    },
+    {
+        "received_at": "2026-12-12T13:51:28Z",
+        "status": "resolved",
+        "alertname": "SLOBurnRatePage",
+        "severity": "page",
+        "slo": "availability",
+        "summary": "availability SLO is burning its error budget at 14.4x or more (5m and 1h windows)",
+        "startsAt": "2026-12-12T13:45:53.321Z",
+        "endsAt": "2026-12-12T13:51:23.321Z"
+    }
+]

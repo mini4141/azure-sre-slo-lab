@@ -31,10 +31,12 @@ fi
 DASH="/d/payments-slo/payments-slo?orgId=1&from=now-15m&to=now&kiosk"
 shots() { bash scripts/playwright.sh "$NET" "$ROOT/$P/screenshots" "$1"; }
 
+run python -m tools.fault 0 >/dev/null   # a drill that was interrupted earlier must not leave the fault on
 echo "== one payment through PostgreSQL, Redis and RabbitMQ"
 run python -m tools.flow_check 2>&1 | redact | tee "$P/logs/${PREFIX}payment-flow.txt"
 
 if [ "$MODE" = local ]; then
+  set +o pipefail   # head closes the pipe early on purpose
   echo "== worker, function handler, trace and Loki lines"
   { echo "--- worker"; docker compose logs worker --no-log-prefix 2>&1 | grep 'check processed' | tail -3
     echo "--- function handler (the same code Azure Functions runs; RabbitMQ stand-in for Service Bus)"
@@ -49,12 +51,14 @@ if [ "$MODE" = local ]; then
   cp -f "$P/tests/promtool-test.txt" "$P/logs/promtool-test.txt" 2>/dev/null || true
   cat "$P/tests/pytest-unit.txt" "$P/tests/pytest-integration.txt" > "$P/logs/tests-python.txt" 2>/dev/null || true
   cp -f "$P/tests/helm-lint.txt" "$P/logs/helm-lint.txt" 2>/dev/null || true
+  set -o pipefail
   az bicep build --file infra/bicep/async.bicep --stdout >/dev/null 2>"$P/logs/bicep-build.txt" && echo "bicep build: ok" >> "$P/logs/bicep-build.txt"
 fi
 
 echo "== incident drill with screenshots while the alert fires"
 DRILL="$ROOT/$P/logs/drill"
-export ON_FIRING="shots '[{\"url\":\"$GRAFANA$DASH\",\"out\":\"${PREFIX}01-slo.png\",\"wait\":8000},{\"url\":\"$ALERTM/#/alerts\",\"out\":\"${PREFIX}05-alertmanager-firing.png\"},{\"url\":\"$PROM/alerts\",\"out\":\"${PREFIX}06-prometheus-alerts.png\"}]'"
+FIRING_SHOTS="[{\"url\":\"$GRAFANA$DASH\",\"out\":\"${PREFIX}01-slo.png\",\"wait\":8000},{\"url\":\"$ALERTM/#/alerts\",\"out\":\"${PREFIX}05-alertmanager-firing.png\"},{\"url\":\"$PROM/alerts\",\"out\":\"${PREFIX}06-prometheus-alerts.png\"}]"
+export ON_FIRING="bash scripts/playwright.sh '$NET' '$ROOT/$P/screenshots' '$FIRING_SHOTS'"   # chaos.sh evals this when the page arrives
 OUT="$DRILL" bash scripts/chaos.sh "$MODE" 2>&1 | tee "$P/logs/${PREFIX}drill-transcript.txt"
 cp "$DRILL/budget-report.txt" "$P/logs/${PREFIX}budget-report.txt"
 cp "$DRILL/postmortem.md" "$P/logs/${PREFIX}postmortem.md"

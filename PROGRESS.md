@@ -13,15 +13,15 @@
 
 - [ ] Terraform for Azure infrastructure: `infra/`, `phase2-cloud/resources.txt`
 - [ ] Infrastructure templates (Bicep): `infra/bicep/async.bicep`, `logs/bicep-deploy.txt`
-- [ ] AKS and Kubernetes, Helm: `charts/`, `logs/helm-lint.txt`
-- [ ] SLOs and error budgets: `slo/`, `screenshots/01-slo.png`
-- [ ] Burn-rate alerting: `observability/rules`, `logs/promtool-test.txt`
-- [ ] Prometheus, Grafana, OpenTelemetry: `observability/`, `screenshots/02-grafana.png`
-- [ ] Incident response drill, runbooks, postmortem: `runbooks/`, `scripts/chaos.sh`, `logs/postmortem.md`
-- [ ] CI/CD with GitHub Actions and Jenkins: `.github/workflows`, `ci/Jenkinsfile`, `screenshots/03-ci.png`
-- [ ] Serverless pieces (Azure Functions): `functions/`, `logs/function-invoke.txt`
-- [ ] PostgreSQL, Redis, RabbitMQ operations: `service/`, `charts/`, `logs/tests-python.txt`
-- [ ] Python automation: `tools/`, `logs/budget-report.txt`
+- [x] AKS and Kubernetes, Helm: `charts/`, `logs/helm-lint.txt`
+- [x] SLOs and error budgets: `slo/`, `screenshots/01-slo.png`
+- [x] Burn-rate alerting: `observability/rules`, `logs/promtool-test.txt`
+- [x] Prometheus, Grafana, OpenTelemetry: `observability/`, `screenshots/02-grafana.png`
+- [x] Incident response drill, runbooks, postmortem: `runbooks/`, `scripts/chaos.sh`, `logs/postmortem.md`
+- [x] CI/CD with GitHub Actions and Jenkins: `.github/workflows`, `ci/Jenkinsfile`, `screenshots/03-ci.png`
+- [x] Serverless pieces (Azure Functions): `functions/`, `logs/function-invoke.txt`
+- [x] PostgreSQL, Redis, RabbitMQ operations: `service/`, `charts/`, `logs/tests-python.txt`
+- [x] Python automation: `tools/`, `logs/budget-report.txt`
 - [ ] Identity, RBAC and tagging basics: `infra/identity.tf`, `phase2-cloud/resources.txt`
 
 ## Phase 0: scaffold
@@ -30,10 +30,10 @@
 
 ## Phase 1: local (SPECS section 9)
 
-- [ ] `tests/`: pytest, promtool, integration reports
-- [ ] `logs/`: webhook alert, budget report, postmortem, Jenkins run
-- [ ] `screenshots/01-slo.png`, `02-grafana.png`, `03-ci.png`
-- [ ] `scripts/test-all.sh` green, CI green on `main`, `proof/README.md` complete
+- [x] `tests/`: pytest, promtool, integration reports
+- [x] `logs/`: webhook alert, budget report, postmortem, Jenkins run
+- [x] `screenshots/01-slo.png`, `02-grafana.png`, `03-ci.png`
+- [x] `scripts/test-all.sh` green, CI green on `main`, `proof/README.md` complete
 
 ## Phase 2: cloud (SPECS section 10)
 

@@ -1,6 +1,7 @@
 """PostgreSQL, Redis and queue access. Each class has an in-memory twin in tests/fakes.py."""
 import json
 import threading
+import time
 import uuid
 
 import pika
@@ -88,10 +89,19 @@ class CheckPublisher:
             self.sb_client = ServiceBusClient.from_connection_string(servicebus_connection)
             self.sb_sender = self.sb_client.get_queue_sender(queue_name=async_queue)
 
+    def _connect(self) -> pika.BlockingConnection:
+        for attempt in range(5):  # the broker can accept connections a moment after it reports healthy
+            try:
+                return pika.BlockingConnection(self.params)
+            except pika.exceptions.AMQPConnectionError:
+                if attempt == 4:
+                    raise
+                time.sleep(1)
+
     def publish(self, payload: dict) -> None:
         body = json.dumps(payload)
         queues = [self.checks_queue] + ([] if self.sb_sender else [self.async_queue])
-        connection = pika.BlockingConnection(self.params)  # one per call: pika connections are not thread safe
+        connection = self._connect()  # one per call: pika connections are not thread safe
         try:
             channel = connection.channel()
             for queue in queues:
